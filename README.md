@@ -1,0 +1,1 @@
+java中简单的登录注册界面，项目AI生成，仅供测试使用，数据表代码在init.sql中，需要改的配置在resources,application.yml中
