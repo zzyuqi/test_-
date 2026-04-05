@@ -1,0 +1,18 @@
+# IDE
+.idea/
+
+# Maven
+target/
+*.class
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Data files
+data/
+*.mv.db
+*.trace.db

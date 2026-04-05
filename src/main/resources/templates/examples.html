@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Java HTTP 请求教程</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        h1 { color: #333; margin-bottom: 10px; text-align: center; }
+        .subtitle { text-align: center; color: #666; margin-bottom: 30px; }
+        .example-card {
+            background: white;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .card-header {
+            background: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .card-header:hover { background: #45a049; }
+        .card-header h3 { font-size: 16px; }
+        .card-header .method {
+            background: #333;
+            padding: 3px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-right: 10px;
+        }
+        .card-body {
+            padding: 20px;
+            display: none;
+            border-top: 1px solid #eee;
+        }
+        .card-body.active { display: block; }
+        .description { color: #666; margin-bottom: 15px; line-height: 1.6; }
+        .code {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+        }
+        .test-btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .test-btn:hover { background: #1976D2; }
+        .result {
+            background: #263238;
+            color: #aed581;
+            padding: 15px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            min-height: 60px;
+            white-space: pre-wrap;
+            display: none;
+        }
+        .result.show { display: block; }
+        .toggle-icon { font-size: 18px; }
+        .loading { color: #ffc107; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>☕ Java HTTP 请求教程</h1>
+        <p class="subtitle">使用 HttpURLConnection 原生方式发送网络请求</p>
+
+        <!-- 示例1 -->
+        <div class="example-card">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h3><span class="method">GET</span>示例1：最简单的 GET 请求</h3>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-body">
+                <p class="description">这是最基础的HTTP请求方式。使用HttpURLConnection打开连接，设置请求方法为GET，然后读取响应内容。</p>
+                <div class="code">URL url = new URL("https://jsonplaceholder.typicode.com/posts/1");
+HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+connection.setRequestMethod("GET");
+
+// 读取响应
+BufferedReader reader = new BufferedReader(
+    new InputStreamReader(connection.getInputStream())
+);
+String line;
+while ((line = reader.readLine()) != null) {
+    response.append(line);
+}</div>
+                <button class="test-btn" onclick="testApi('/api/examples/1-get', this)">▶ 测试请求</button>
+                <div class="result"></div>
+            </div>
+        </div>
+
+        <!-- 示例2 -->
+        <div class="example-card">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h3><span class="method">GET</span>示例2：带请求头的 GET 请求</h3>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-body">
+                <p class="description">HTTP请求头用于传递额外信息。常见的请求头包括：User-Agent（客户端类型）、Accept（期望的响应格式）、Authorization（认证令牌）等。</p>
+                <div class="code">connection.setRequestProperty("User-Agent", "Mozilla/5.0");
+connection.setRequestProperty("Accept", "application/json");
+connection.setRequestProperty("Authorization", "Bearer your-token");</div>
+                <button class="test-btn" onclick="testApi('/api/examples/2-get-with-headers', this)">▶ 测试请求</button>
+                <div class="result"></div>
+            </div>
+        </div>
+
+        <!-- 示例3 -->
+        <div class="example-card">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h3><span class="method">POST</span>示例3：POST 发送 JSON 数据</h3>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-body">
+                <p class="description">POST请求常用于提交数据。需要设置Content-Type为application/json，然后将JSON数据写入请求体。这是调用REST API最常用的方式。</p>
+                <div class="code">// 设置Content-Type为JSON
+connection.setRequestProperty("Content-Type", "application/json");
+
+// 启用输出流，写入JSON数据
+connection.setDoOutput(true);
+String jsonBody = "{\"title\":\"测试\",\"body\":\"内容\",\"userId\":1}";
+
+OutputStream os = connection.getOutputStream();
+os.write(jsonBody.getBytes(StandardCharsets.UTF_8));
+os.flush();
+os.close();</div>
+                <button class="test-btn" onclick="testApi('/api/examples/3-post-json', this)">▶ 测试请求</button>
+                <div class="result"></div>
+            </div>
+        </div>
+
+        <!-- 示例4 -->
+        <div class="example-card">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h3><span class="method">POST</span>示例4：POST 表单数据提交</h3>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-body">
+                <p class="description">表单提交使用application/x-www-form-urlencoded格式，数据是key=value&key=value的形式。常见于登录、搜索等场景。</p>
+                <div class="code">// 表单数据的Content-Type
+connection.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
+
+// 构造表单数据
+String formData = "title=测试标题&body=测试内容&userId=1";
+
+// 写入请求体
+OutputStream os = connection.getOutputStream();
+os.write(formData.getBytes(StandardCharsets.UTF_8));</div>
+                <button class="test-btn" onclick="testApi('/api/examples/4-post-form', this)">▶ 测试请求</button>
+                <div class="result"></div>
+            </div>
+        </div>
+
+        <!-- 示例5 -->
+        <div class="example-card">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h3><span class="method">📋</span>示例5：HTTP 状态码详解</h3>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-body">
+                <p class="description">了解HTTP状态码很重要。2xx表示成功，3xx重定向，4xx客户端错误，5xx服务器错误。</p>
+                <div class="code">// 根据状态码判断结果
+if (statusCode >= 200 && statusCode < 300) {
+    // 成功
+} else if (statusCode >= 400 && statusCode < 500) {
+    // 客户端错误（如404找不到，401未授权）
+} else if (statusCode >= 500) {
+    // 服务器错误
+}</div>
+                <button class="test-btn" onclick="testApi('/api/examples/6-status-codes', this)">▶ 测试请求</button>
+                <div class="result"></div>
+            </div>
+        </div>
+
+        <!-- 示例6 -->
+        <div class="example-card">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h3><span class="method">⏱️</span>示例6：请求超时处理</h3>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-body">
+                <p class="description">设置connectTimeout和readTimeout可以防止请求无限等待。连接超时是建立TCP连接的时间，读取超时是等待响应的时间。</p>
+                <div class="code">connection.setConnectTimeout(5000);  // 连接超时：5秒
+connection.setReadTimeout(5000);     // 读取超时：5秒
+
+// 如果超时，会抛出SocketTimeoutException异常
+// 实际项目中应该捕获并给用户友好提示</div>
+                <button class="test-btn" onclick="testApi('/api/examples/7-timeout', this)">▶ 测试请求</button>
+                <div class="result"></div>
+            </div>
+        </div>
+
+        <!-- 示例7 -->
+        <div class="example-card">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h3><span class="method">📥</span>示例7：下载文件/图片</h3>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-body">
+                <p class="description">下载二进制文件（如图片、PDF）需要使用getInputStream()读取字节数据。可以通过contentLength获取文件大小。</p>
+                <div class="code">// 获取内容类型和大小
+String contentType = connection.getContentType();
+int contentLength = connection.getContentLength();
+
+// 读取二进制数据
+byte[] data = connection.getInputStream().readAllBytes();
+
+// 实际项目中保存到文件
+// Files.write(Paths.get("image.png"), data);</div>
+                <button class="test-btn" onclick="testApi('/api/examples/8-download-image', this)">▶ 测试请求</button>
+                <div class="result"></div>
+            </div>
+        </div>
+
+        <!-- 示例8 -->
+        <div class="example-card">
+            <div class="card-header" onclick="toggleCard(this)">
+                <h3><span class="method">🔗</span>示例8：实战调用 API</h3>
+                <span class="toggle-icon">▼</span>
+            </div>
+            <div class="card-body">
+                <p class="description">综合示例：带参数调用API，传递查询参数，处理JSON响应。这是实际项目中最常用的模式。</p>
+                <div class="code">// 带参数请求
+URL url = new URL("https://api.example.com/get?city=北京&date=2024-01-01");
+HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+connection.setRequestMethod("GET");
+connection.setRequestProperty("User-Agent", "JavaApp/1.0");
+
+// 读取响应后解析JSON
+// JSONObject json = new JSONObject(response.toString());
+// String city = json.getString("city");</div>
+                <button class="test-btn" onclick="testApi('/api/examples/10-real-case', this)">▶ 测试请求</button>
+                <div class="result"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 折叠/展开卡片
+        function toggleCard(header) {
+            const body = header.nextElementSibling;
+            const icon = header.querySelector('.toggle-icon');
+            body.classList.toggle('active');
+            icon.textContent = body.classList.contains('active') ? '▲' : '▼';
+        }
+
+        // 测试API请求
+        function testApi(url, button) {
+            const resultDiv = button.nextElementSibling;
+            resultDiv.classList.add('show');
+            resultDiv.innerHTML = '<span class="loading">⏳ 请求中...</span>';
+
+            fetch(url)
+                .then(r => r.json())
+                .then(data => {
+                    resultDiv.innerHTML = JSON.stringify(data, null, 2);
+                })
+                .catch(err => {
+                    resultDiv.innerHTML = '❌ 请求失败: ' + err;
+                });
+        }
+    </script>
+</body>
+</html>
